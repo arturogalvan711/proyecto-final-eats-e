@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estudiante–Eats</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="notificacion"></div>
+
+<div id="pantalla-inicio" class="activa">
+  <div class="tarjeta-inicio">
+    <div class="logo-inicio"><img src="unisierra_logo.webp" alt="Estudiante Eats" onerror="this.style.display='none'"> Estudiante–Eats</div>
+    <div class="eslogan-inicio">Comida universitaria, directa a tu salón</div>
+    <div class="pestanas-inicio">
+      <div class="pestana-inicio activa" onclick="setPestanaInicio('login')">Iniciar Sesión</div>
+      <div class="pestana-inicio" onclick="setPestanaInicio('registro')">Registrarse</div>
+    </div>
+
+    <div id="formulario-login">
+      <div class="grupo-campo">
+        <label>Correo institucional</label>
+        <input type="email" id="login-correo" placeholder="usuario@universidad.edu.mx">
+        <span class="error-campo" id="err-login-correo">Correo inválido</span>
+      </div>
+      <div class="grupo-campo">
+        <label>Contraseña</label>
+        <input type="password" id="login-contrasena" placeholder="••••••••">
+        <span class="error-campo" id="err-login-contrasena">Mínimo 6 caracteres</span>
+      </div>
+      <button class="boton boton-primario boton-full" onclick="hacerLogin()">Entrar al sistema</button>
+      <p style="text-align:center;margin-top:14px;font-size:12px;color:var(--apagado)">
+        Demo: <b>admin@uni.mx</b> | <b>cliente@uni.mx</b> | <b>rep@uni.mx</b> — Pass: <b>123456</b>
+      </p>
+    </div>
+
+    <div id="formulario-registro" style="display:none">
+      <div class="grupo-campo">
+        <label>Nombre completo</label>
+        <input type="text" id="reg-nombre" placeholder="Juan Pérez García">
+        <span class="error-campo" id="err-reg-nombre">Ingresa tu nombre completo</span>
+      </div>
+      <div class="grupo-campo">
+        <label>Correo institucional</label>
+        <input type="email" id="reg-correo" placeholder="usuario@universidad.edu.mx">
+        <span class="error-campo" id="err-reg-correo">Correo institucional inválido</span>
+      </div>
+      <div class="grupo-campo">
+        <label>Teléfono</label>
+        <input type="tel" id="reg-telefono" placeholder="5512345678" maxlength="10">
+        <span class="error-campo" id="err-reg-telefono">Teléfono debe tener 10 dígitos</span>
+      </div>
+      <div class="grupo-campo">
+        <label>Tipo de cuenta</label>
+        <select id="reg-tipo">
+          <option value="cliente">Cliente (solicito comida)</option>
+          <option value="repartidor">Repartidor (entrego pedidos)</option>
+        </select>
+      </div>
+      <div class="grupo-campo" id="reg-grupo-matricula" style="display:none">
+        <label>Matrícula</label>
+        <input type="text" id="reg-matricula" placeholder="2021ABC123">
+        <span class="error-campo" id="err-reg-matricula">Ingresa tu matrícula</span>
+      </div>
+      <div class="grupo-campo">
+        <label>Contraseña</label>
+        <input type="password" id="reg-contrasena" placeholder="Mínimo 6 caracteres">
+        <span class="error-campo" id="err-reg-contrasena">Mínimo 6 caracteres</span>
+      </div>
+      <button class="boton boton-primario boton-full" onclick="hacerRegistro()">Crear cuenta</button>
+    </div>
+  </div>
+</div>
+
+<!-- aplicación principal -->
+<div id="aplicacion" style="display:none">
+  <aside id="barra-lateral">
+    <div class="logo-barra">
+      <div class="logo-texto"><img class = "icono-logo" src="unisierra_logo.webp" alt="" onerror="this.style.display='none'"> E–Eats</div>
+      <div class="logo-subtitulo">Comida Universitaria</div>
+    </div>
+    <nav class="menu-lateral" id="contenedor-menu"></nav>
+    <div class="panel-usuario">
+      <div class="info-usuario">
+        <div class="avatar-usuario" id="avatar-usuario"></div>
+        <div>
+          <div class="nombre-usuario" id="mostrar-nombre-usuario"></div>
+          <div class="rol-usuario" id="mostrar-rol-usuario"></div>
+        </div>
+      </div>
+      <button class="boton boton-secundario boton-sm boton-full boton-cerrar-sesion" onclick="hacerLogout()">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <main id="contenido-principal">
+
+    <!--  pantalla administrador  -->
+    <section class="pagina" id="pagina-dashboard">
+      <div class="encabezado-pagina">
+        <div>
+          <div class="titulo-pagina">Dashboard</div>
+          <div class="subtitulo-pagina">Resumen general del restaurante universitario</div>
+        </div>
+      </div>
+      <div class="fila-estadisticas" id="fila-estadisticas-admin"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div class="tarjeta">
+          <h3 style="margin-bottom:16px;font-size:16px;font-weight:800;color:var(--verde)">Pedidos Recientes</h3>
+          <div id="pedidos-recientes"></div>
+        </div>
+        <div class="tarjeta">
+          <h3 style="margin-bottom:16px;font-size:16px;font-weight:800;color:var(--verde)">Top Repartidores</h3>
+          <div id="top-repartidores"></div>
+        </div>
+      </div>
+    </section>
+
+    <!--  gestion usuarios  -->
+    <section class="pagina" id="pagina-usuarios">
+      <div class="encabezado-pagina">
+        <div><div class="titulo-pagina">Usuarios</div><div class="subtitulo-pagina">Gestión de clientes y administradores</div></div>
+        <button class="boton boton-primario" onclick="abrirModal('modal-usuario')">+ Nuevo Usuario</button>
+      </div>
+      <div class="barra-herramientas">
+        <input class="caja-busqueda" placeholder="Buscar usuario..." oninput="mostrarUsuarios()" id="buscar-usuarios">
+        <select class="selector-filtro" id="filtro-usuarios" onchange="mostrarUsuarios()">
+          <option value="">Todos los tipos</option>
+          <option value="cliente">Clientes</option>
+          <option value="admin">Administradores</option>
+        </select>
+      </div>
+      <div class="contenedor-tabla"><table>
+        <thead><tr><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Tipo</th><th>Registro</th><th>Acciones</th></tr></thead>
+        <tbody id="cuerpo-tabla-usuarios"></tbody>
+      </table></div>
+    </section>
+
+    <!--  gestión repartidores  -->
+    <section class="pagina" id="pagina-repartidores">
+      <div class="encabezado-pagina">
+        <div><div class="titulo-pagina">Repartidores</div><div class="subtitulo-pagina">Gestión de repartidores de comida</div></div>
+        <button class="boton boton-primario" onclick="abrirModal('modal-repartidor')">+ Nuevo Repartidor</button>
+      </div>
+      <div class="barra-herramientas">
+        <input class="caja-busqueda" placeholder="Buscar repartidor..." oninput="mostrarRepartidores()" id="buscar-repartidores">
+        <select class="selector-filtro" id="filtro-repartidores" onchange="mostrarRepartidores()">
+          <option value="">Todos</option>
+          <option value="activo">Activos</option>
+          <option value="inactivo">Inactivos</option>
+        </select>
+      </div>
+      <div class="contenedor-tabla"><table>
+        <thead><tr><th>Nombre</th><th>Matrícula</th><th>Calificación</th><th>Estado</th><th>Pedidos</th><th>Acciones</th></tr></thead>
+        <tbody id="cuerpo-tabla-repartidores"></tbody>
+      </table></div>
+    </section>
+
+    <!-- Menú administrador -->
+    <section class="pagina" id="pagina-menu-admin">
+      <div class="encabezado-pagina">
+        <div><div class="titulo-pagina">Menú</div><div class="subtitulo-pagina">Gestión de platillos disponibles</div></div>
+        <button class="boton boton-primario" onclick="abrirModal('modal-platillo')">+ Nuevo Platillo</button>
+      </div>
+      <div class="barra-herramientas">
+        <input class="caja-busqueda" placeholder="Buscar platillo..." oninput="mostrarMenuAdmin()" id="buscar-menu-admin">
+        <select class="selector-filtro" id="filtro-menu-admin" onchange="mostrarMenuAdmin()">
+          <option value="">Todas las categorías</option>
+          <option value="Desayunos">Desayunos</option>
+          <option value="Comidas">Comidas</option>
+          <option value="Antojitos">Antojitos</option>
+          <option value="Bebidas">Bebidas</option>
+          <option value="Postres">Postres</option>
+        </select>
+      </div>
+      <div class="cuadricula-tarjetas" id="cuadricula-menu-admin"></div>
+    </section>
+
+    <!--  gestion pedidos administrador  -->
+    <section class="pagina" id="pagina-pedidos-admin">
+      <div class="encabezado-pagina">
+        <div><div class="titulo-pagina">Pedidos</div><div class="subtitulo-pagina">Gestión de todos los pedidos de comida</div></div>
+      </div>
+      <div class="barra-herramientas">
+        <input class="caja-busqueda" placeholder="Buscar pedido..." oninput="mostrarPedidosAdmin()" id="buscar-pedidos-admin">
+        <select class="selector-filtro" id="filtro-pedidos-admin" onchange="mostrarPedidosAdmin()">
+          <option value="">Todos los estados</option>
+          <option value="pendiente">Pendiente</option>
+          <option value="preparando">Preparando</option>
+          <option value="en camino">En camino</option>
+          <option value="entregado">Entregado</option>
+          <option value="cancelado">Cancelado</option>
+        </select>
+      </div>
+      <div class="contenedor-tabla"><table>
+        <thead><tr><th>ID</th><th>Cliente</th><th>Repartidor</th><th>Platillos</th><th>Estado</th><th>Total</th><th>Acciones</th></tr></thead>
+        <tbody id="cuerpo-tabla-pedidos-admin"></tbody>
+      </table></div>
+    </section>
+
+    <!--  incidencias  -->
+    <section class="pagina" id="pagina-incidencias">
+      <div class="encabezado-pagina">
+        <div><div class="titulo-pagina">Incidencias</div><div class="subtitulo-pagina">Reportes de problemas en pedidos</div></div>
+      </div>
+      <div class="contenedor-tabla"><table>
+        <thead><tr><th>ID Pedido</th><th>Reportado por</th><th>Tipo</th><th>Descripción</th><th>Estado</th><th>Fecha</th><th>Acciones</th></tr></thead>
+        <tbody id="cuerpo-tabla-incidencias"></tbody>
+      </table></div>
+    </section>
+
+    <!--  calificaciones administrador  -->
+    <section class="pagina" id="pagina-calificaciones-admin">
+      <div class="encabezado-pagina">
+        <div><div class="titulo-pagina">Calificaciones</div><div class="subtitulo-pagina">Evaluaciones de repartidores</div></div>
+      </div>
+      <div class="contenedor-tabla"><table>
+        <thead><tr><th>Repartidor</th><th>Cliente</th><th>Pedido</th><th>Puntaje</th><th>Comentario</th><th>Fecha</th></tr></thead>
+        <tbody id="cuerpo-tabla-calificaciones-admin"></tbody>
+      </table></div>
+    </section>
+
+    <!--  pantalla cliente  -->
+    <section class="pagina" id="pagina-cliente-inicio">
+      <div class="encabezado-pagina">
+        <div><div class="titulo-pagina" id="bienvenida-cliente">Bienvenido a E-Eats</div><div class="subtitulo-pagina">¿Qué se te antoja hoy?</div></div>
+        <button class="boton boton-primario" onclick="navegar('cliente-menu')">Ver Menú</button>
+      </div>
+      <div class="fila-estadisticas" id="estadisticas-cliente"></div>
+      <div class="tarjeta">
+        <h3 style="margin-bottom:16px;font-size:16px;font-weight:800;color:var(--verde)">Mis Últimos Pedidos</h3>
+        <div id="ultimos-pedidos-cliente"></div>
+      </div>
+    </section>
+
+    <!--  menú cliente  -->
+    <section class="pagina" id="pagina-cliente-menu">
+      <div class="encabezado-pagina">
+        <div><div class="titulo-pagina">Menú del Día</div><div class="subtitulo-pagina">Elige tus platillos favoritos</div></div>
+        <button class="boton boton-primario" onclick="navegar('cliente-carrito')" id="boton-ver-carrito">Mi Carrito <span class="contador-carrito" id="contador-carrito">0</span></button>
+      </div>
+      <div class="barra-herramientas">
+        <input class="caja-busqueda" placeholder="Buscar platillo..." oninput="mostrarMenuCliente()" id="buscar-menu-cliente">
+        <select class="selector-filtro" id="filtro-menu-cliente" onchange="mostrarMenuCliente()">
+          <option value="">Todas las categorías</option>
+          <option value="Desayunos">Desayunos</option>
+          <option value="Comidas">Comidas</option>
+          <option value="Antojitos">Antojitos</option>
+          <option value="Bebidas">Bebidas</option>
+          <option value="Postres">Postres</option>
+        </select>
+      </div>
+      <div class="cuadricula-tarjetas" id="cuadricula-menu-cliente"></div>
+    </section>
+
+    <!-- CARRITO  -->
+    <section class="pagina" id="pagina-cliente-carrito">
+      <div class="encabezado-pagina">
+        <div><div class="titulo-pagina">Mi Carrito</div><div class="subtitulo-pagina">Revisa tu pedido antes de confirmar</div></div>
+        <button class="boton boton-secundario" onclick="navegar('cliente-menu')">← Seguir eligiendo</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start">
+        <div class="tarjeta">
+          <h3 style="font-size:16px;margin-bottom:16px;font-weight:800;color:var(--verde)">Platillos seleccionados</h3>
+          <div id="articulos-carrito"></div>
+        </div>
+        <div class="tarjeta" style="position:sticky;top:20px">
+          <h3 style="font-size:16px;margin-bottom:16px;font-weight:800;color:var(--verde)">Resumen del Pedido</h3>
+          <div id="resumen-carrito"></div>
+          <div class="grupo-campo" style="margin-top:16px">
+            <label>Ubicación de entrega</label>
+            <input type="text" id="destino-pedido" placeholder="Ej: Salón 305 Edificio B">
+            <span class="error-campo" id="err-destino-pedido">Ingresa tu ubicación</span>
+          </div>
+          <div class="grupo-campo">
+            <label>Notas especiales (opcional)</label>
+            <textarea id="notas-pedido" placeholder="Sin cebolla, extra salsa, etc." style="min-height:60px"></textarea>
+          </div>
+          <button class="boton boton-primario boton-full" onclick="confirmarPedido()" style="margin-top:8px">Confirmar Pedido</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- mis pedidos cliente -->
+    <section class="pagina" id="pagina-cliente-pedidos">
+      <div class="encabezado-pagina">
+        <div><div class="titulo-pagina">Mis Pedidos</div><div class="subtitulo-pagina">Seguimiento de tus pedidos de comida</div></div>
+      </div>
+      <div class="barra-herramientas">
+        <select class="selector-filtro" id="filtro-pedidos-cliente" onchange="mostrarPedidosCliente()">
+          <option value="">Todos</option>
+          <option value="pendiente">Pendiente</option>
+          <option value="preparando">Preparando</option>
+          <option value="en camino">En camino</option>
+          <option value="entregado">Entregado</option>
+          <option value="cancelado">Cancelado</option>
+        </select>
+      </div>
+      <div class="cuadricula-tarjetas" id="cuadricula-pedidos-cliente"></div>
+    </section>
+
+    <!-- perfil cliente -->
+    <section class="pagina" id="pagina-cliente-perfil">
+      <div class="encabezado-pagina"><div><div class="titulo-pagina">Mi Perfil</div></div></div>
+      <div class="tarjeta" style="max-width:500px">
+        <div class="grupo-campo"><label>Nombre</label><input type="text" id="perfil-nombre"></div>
+        <div class="grupo-campo"><label>Teléfono</label><input type="tel" id="perfil-telefono"></div>
+        <div class="grupo-campo"><label>Correo (no editable)</label><input type="email" id="perfil-correo" disabled style="opacity:.5"></div>
+        <button class="boton boton-primario" onclick="guardarPerfil()">Guardar cambios</button>
+      </div>
+    </section>
+
+    <!-- pantalla repartidor -->
+    <section class="pagina" id="pagina-rep-inicio">
+      <div class="encabezado-pagina">
+        <div>
+          <div class="titulo-pagina" id="bienvenida-repartidor">Hola, Repartidor</div>
+          <div class="subtitulo-pagina">Panel de entregas de comida</div>
+        </div>
+      </div>
+      <div class="fila-estadisticas" id="estadisticas-repartidor"></div>
+      <div class="tarjeta">
+        <h3 style="margin-bottom:16px;font-weight:800;color:var(--verde)">Pedidos pendientes disponibles</h3>
+        <div id="vista-previa-pedidos-rep"></div>
+      </div>
+    </section>
+
+    <!-- pedidos disponibles repartidor -->
+    <section class="pagina" id="pagina-rep-disponibles">
+      <div class="encabezado-pagina">
+        <div><div class="titulo-pagina">Pedidos Disponibles</div><div class="subtitulo-pagina">Acepta pedidos de comida para entregar</div></div>
+      </div>
+      <div class="cuadricula-tarjetas" id="cuadricula-rep-disponibles"></div>
+    </section>
+
+    <!-- pedidos activos repartidor -->
+    <section class="pagina" id="pagina-rep-activos">
+      <div class="encabezado-pagina">
+        <div><div class="titulo-pagina">Mis Pedidos Activos</div><div class="subtitulo-pagina">Pedidos en proceso de entrega</div></div>
+      </div>
+      <div class="cuadricula-tarjetas" id="cuadricula-rep-activos"></div>
+    </section>
+
+    <!-- historial repartidor -->
+    <section class="pagina" id="pagina-rep-historial">
+      <div class="encabezado-pagina">
+        <div><div class="titulo-pagina">Mi Historial</div><div class="subtitulo-pagina">Pedidos entregados</div></div>
+      </div>
+      <div class="contenedor-tabla"><table>
+        <thead><tr><th>ID</th><th>Cliente</th><th>Destino</th><th>Platillos</th><th>Estado</th><th>Ganancia</th><th>Fecha</th><th>Calificación</th></tr></thead>
+        <tbody id="cuerpo-tabla-rep-historial"></tbody>
+      </table></div>
+    </section>
+
+    <!--perfil repartidor -->
+    <section class="pagina" id="pagina-rep-perfil">
+      <div class="encabezado-pagina"><div><div class="titulo-pagina">Mi Perfil</div></div></div>
+      <div class="tarjeta" style="max-width:500px">
+        <div class="grupo-campo"><label>Nombre</label><input type="text" id="rep-perfil-nombre"></div>
+        <div class="grupo-campo"><label>Teléfono</label><input type="tel" id="rep-perfil-telefono"></div>
+        <div class="grupo-campo"><label>Correo (no editable)</label><input type="email" id="rep-perfil-correo" disabled style="opacity:.5"></div>
+        <div class="grupo-campo"><label>Estado</label>
+          <select id="rep-perfil-estado">
+            <option value="activo">Activo (disponible para entregar)</option>
+            <option value="inactivo">Inactivo</option>
+          </select>
+        </div>
+        <button class="boton boton-primario" onclick="guardarPerfilRep()">Guardar cambios</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- pestañas-->
+
+<!-- pestaña nuevo usuario -->
+<div id="modal-usuario" class="fondo-modal" style="display:none" onclick="cerrarModalFondo(event,'modal-usuario')">
+  <div class="ventana-modal">
+    <h2>Nuevo Usuario</h2>
+    <div class="grupo-campo"><label>Nombre completo</label><input type="text" id="mu-nombre" placeholder="Juan Pérez"><span class="error-campo" id="err-mu-nombre">Campo requerido</span></div>
+    <div class="grupo-campo"><label>Correo institucional</label><input type="email" id="mu-correo" placeholder="usuario@uni.mx"><span class="error-campo" id="err-mu-correo">Correo inválido</span></div>
+    <div class="grupo-campo"><label>Teléfono</label><input type="tel" id="mu-telefono" placeholder="5512345678" maxlength="10"><span class="error-campo" id="err-mu-telefono">10 dígitos</span></div>
+    <div class="grupo-campo"><label>Tipo</label><select id="mu-tipo"><option value="cliente">Cliente</option><option value="admin">Admin</option></select></div>
+    <div class="grupo-campo"><label>Contraseña</label><input type="password" id="mu-contrasena" placeholder="Mínimo 6 caracteres"><span class="error-campo" id="err-mu-contrasena">Mínimo 6 caracteres</span></div>
+    <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px">
+      <button class="boton boton-secundario" onclick="cerrarModal('modal-usuario')">Cancelar</button>
+      <button class="boton boton-primario" onclick="guardarUsuario()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- pestaña nuevo repartidor -->
+<div id="modal-repartidor" class="fondo-modal" style="display:none" onclick="cerrarModalFondo(event,'modal-repartidor')">
+  <div class="ventana-modal">
+    <h2>Nuevo Repartidor</h2>
+    <div class="grupo-campo"><label>Nombre completo</label><input type="text" id="mr-nombre" placeholder="Ana López"><span class="error-campo" id="err-mr-nombre">Campo requerido</span></div>
+    <div class="grupo-campo"><label>Correo institucional</label><input type="email" id="mr-correo" placeholder="repartidor@uni.mx"><span class="error-campo" id="err-mr-correo">Correo inválido o ya registrado</span></div>
+    <div class="grupo-campo"><label>Teléfono</label><input type="tel" id="mr-telefono" placeholder="5512345678" maxlength="10"><span class="error-campo" id="err-mr-telefono">10 dígitos</span></div>
+    <div class="grupo-campo"><label>Matrícula</label><input type="text" id="mr-matricula" placeholder="2021ABC123"><span class="error-campo" id="err-mr-matricula">Campo requerido</span></div>
+    <div class="grupo-campo"><label>Contraseña</label><input type="password" id="mr-contrasena" placeholder="Mínimo 6 caracteres"><span class="error-campo" id="err-mr-contrasena">Mínimo 6 caracteres</span></div>
+    <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px">
+      <button class="boton boton-secundario" onclick="cerrarModal('modal-repartidor')">Cancelar</button>
+      <button class="boton boton-primario" onclick="guardarRepartidor()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- pestaña nuevo platillo -->
+<div id="modal-platillo" class="fondo-modal" style="display:none" onclick="cerrarModalFondo(event,'modal-platillo')">
+  <div class="ventana-modal">
+    <h2>Nuevo Platillo</h2>
+    <div class="grupo-campo"><label>Nombre del platillo</label><input type="text" id="mp-nombre" placeholder="Tacos de guisado"><span class="error-campo" id="err-mp-nombre">Campo requerido</span></div>
+    <div class="grupo-campo"><label>Descripción</label><textarea id="mp-descripcion" placeholder="3 tacos con guisado del día, salsa verde y roja..."></textarea><span class="error-campo" id="err-mp-descripcion">Campo requerido</span></div>
+    <div class="grupo-campo"><label>Categoría</label>
+      <select id="mp-categoria">
+        <option value="Desayunos">Desayunos</option>
+        <option value="Comidas">Comidas</option>
+        <option value="Antojitos">Antojitos</option>
+        <option value="Bebidas">Bebidas</option>
+        <option value="Postres">Postres</option>
+      </select>
+    </div>
+    <div class="grupo-campo"><label>Imagen JPG del platillo</label><input type="text" id="mp-imagen" placeholder="https://via.placeholder.com/250x140.jpg?text=Platillo"></div>
+    <div class="grupo-campo"><label>Precio ($)</label><input type="number" id="mp-precio" placeholder="35" min="1" max="500"><span class="error-campo" id="err-mp-precio">Precio inválido</span></div>
+    <div class="grupo-campo"><label>Tiempo de preparación (min)</label><input type="number" id="mp-tiempo" placeholder="15" min="1" max="120"><span class="error-campo" id="err-mp-tiempo">Tiempo inválido</span></div>
+    <div class="grupo-campo"><label>Disponibilidad</label>
+      <select id="mp-disponible">
+        <option value="true">Disponible</option>
+        <option value="false">No disponible</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px">
+      <button class="boton boton-secundario" onclick="cerrarModal('modal-platillo')">Cancelar</button>
+      <button class="boton boton-primario" onclick="guardarPlatillo()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- pestaña asignar repartidor -->
+<div id="modal-asignar" class="fondo-modal" style="display:none" onclick="cerrarModalFondo(event,'modal-asignar')">
+  <div class="ventana-modal">
+    <h2>Asignar Repartidor</h2>
+    <p style="color:var(--apagado);font-size:14px;margin-bottom:16px">Pedido: <span id="id-pedido-asignar" style="color:var(--naranja)"></span></p>
+    <div class="grupo-campo"><label>Repartidor disponible</label><select id="ma-repartidor"></select><span class="error-campo" id="err-ma-repartidor">Selecciona repartidor</span></div>
+    <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px">
+      <button class="boton boton-secundario" onclick="cerrarModal('modal-asignar')">Cancelar</button>
+      <button class="boton boton-primario" onclick="confirmarAsignacion()">Asignar</button>
+    </div>
+  </div>
+</div>
+
+<!-- pestaña calificar repartidor -->
+<div id="modal-calificar" class="fondo-modal" style="display:none" onclick="cerrarModalFondo(event,'modal-calificar')">
+  <div class="ventana-modal">
+    <h2>Calificar Repartidor</h2>
+    <p style="color:var(--apagado);font-size:14px;margin-bottom:16px">Pedido: <span id="id-pedido-calificar" style="color:var(--naranja)"></span></p>
+    <div class="grupo-campo">
+      <label>Puntaje</label>
+      <div style="display:flex;gap:12px;margin-top:8px" id="selector-estrellas">
+        <span class="boton-estrella" data-v="1" onclick="seleccionarEstrella(1)">☆</span>
+        <span class="boton-estrella" data-v="2" onclick="seleccionarEstrella(2)">☆</span>
+        <span class="boton-estrella" data-v="3" onclick="seleccionarEstrella(3)">☆</span>
+        <span class="boton-estrella" data-v="4" onclick="seleccionarEstrella(4)">☆</span>
+        <span class="boton-estrella" data-v="5" onclick="seleccionarEstrella(5)">☆</span>
+      </div>
+      <span class="error-campo" id="err-estrellas">Selecciona un puntaje</span>
+    </div>
+    <div class="grupo-campo"><label>Comentario (opcional)</label><textarea id="comentario-calificacion" placeholder="Llegó rápido y caliente..."></textarea></div>
+    <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px">
+      <button class="boton boton-secundario" onclick="cerrarModal('modal-calificar')">Cancelar</button>
+      <button class="boton boton-primario" onclick="enviarCalificacion()">Enviar</button>
+    </div>
+  </div>
+</div>
+
+<!--  Reportar Incidencia -->
+<div id="modal-incidencia" class="fondo-modal" style="display:none" onclick="cerrarModalFondo(event,'modal-incidencia')">
+  <div class="ventana-modal">
+    <h2>Reportar Incidencia</h2>
+    <p style="color:var(--apagado);font-size:14px;margin-bottom:16px">Pedido: <span id="id-pedido-incidencia" style="color:var(--naranja)"></span></p>
+    <div class="grupo-campo"><label>Tipo de incidencia</label>
+      <select id="tipo-incidencia">
+        <option value="comida fría">Comida llegó fría</option>
+        <option value="pedido incorrecto">Pedido incorrecto</option>
+        <option value="ingrediente faltante">Ingrediente faltante</option>
+        <option value="retraso excesivo">Retraso excesivo</option>
+        <option value="repartidor no localizable">Repartidor no localizable</option>
+        <option value="otro">Otro</option>
+      </select>
+    </div>
+    <div class="grupo-campo"><label>Descripción</label><textarea id="descripcion-incidencia" placeholder="Describe el problema..."></textarea><span class="error-campo" id="err-descripcion-incidencia">Describe el problema</span></div>
+    <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px">
+      <button class="boton boton-secundario" onclick="cerrarModal('modal-incidencia')">Cancelar</button>
+      <button class="boton boton-peligro" onclick="enviarIncidencia()">Reportar</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
